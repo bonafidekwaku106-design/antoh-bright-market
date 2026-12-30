@@ -1,0 +1,724 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antoh Bright Market</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        /* Hide scrollbars on horizontal category pills for clean mobile look */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Smooth slide-over drawer transitions */
+        .drawer-backdrop {
+            transition: opacity 0.25s ease;
+        }
+        .drawer-panel {
+            transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+        }
+    </style>
+</head>
+<body class="bg-[#0f172a] text-slate-100 dark:bg-[#0f172a] dark:text-slate-100 min-h-screen flex flex-col antialiased selection:bg-emerald-500/25 selection:text-emerald-200">
+
+    <!-- Sticky Navigation Bar -->
+    <header class="sticky top-0 z-30 backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border-b border-slate-200/80 dark:border-slate-800/80">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 space-y-3">
+            <!-- Top row: Brand + Action buttons -->
+            <div class="flex items-center justify-between gap-2">
+                <!-- Brand Logo / Name -->
+                <a href="#" class="flex items-center gap-2.5 min-w-0 focus:outline-none">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shadow-emerald-600/30 shrink-0 font-extrabold text-sm tracking-tight">
+                        AB
+                    </div>
+                    <div class="truncate">
+                        <span class="block font-extrabold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white truncate leading-tight">
+                            Antoh Bright
+                        </span>
+                        <span class="block text-[10px] sm:text-xs font-medium text-emerald-600 dark:text-emerald-400 leading-tight">
+                            Official Market
+                        </span>
+                    </div>
+                </a>
+
+                <!-- Right Controls: Currency, Theme, Add Product, Cart -->
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <!-- Currency Toggle (GH₵ / USD) -->
+                    <button id="currencyToggle" type="button" title="Toggle Currency"
+                        class="px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors active:scale-95">
+                        GH₵
+                    </button>
+
+                    <!-- Dark/Light Theme Toggle -->
+                    <button id="themeToggle" type="button" aria-label="Toggle dark mode"
+                        class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors active:scale-95">
+                        <!-- Sun (Dark mode) -->
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                        </svg>
+                        <!-- Moon (Light mode) -->
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                        </svg>
+                    </button>
+
+                    <!-- Add Product Button -->
+                    <button id="openAddProductBtn" type="button"
+                        class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold hover:opacity-90 transition-opacity active:scale-95">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                        </svg>
+                        List Item
+                    </button>
+
+                    <!-- Shopping Cart Button -->
+                    <button id="openCartBtn" type="button" aria-label="Open shopping cart"
+                        class="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-emerald-600/25 transition-all active:scale-95">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                        </svg>
+                        <span class="hidden sm:inline">Cart</span>
+                        <span id="cartCountBadge"
+                            class="min-w-[20px] h-5 px-1.5 rounded-full bg-white text-emerald-700 text-[11px] font-extrabold flex items-center justify-center">
+                            0
+                        </span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search Bar + Mobile List Item Button -->
+            <div class="flex items-center gap-2">
+                <div class="relative flex-1">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+                    </svg>
+                    <input id="searchInput" type="search" placeholder="Search electronics, fashion, groceries..."
+                        class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-transparent focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-900 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all">
+                </div>
+                <button id="openAddProductBtnMobile" type="button" aria-label="List new product"
+                    class="sm:hidden p-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 shrink-0 active:scale-95 transition-transform">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div id="categoryFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+                <button type="button" data-category="All" class="cat-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-emerald-600 text-white shadow-sm">
+                    All
+                </button>
+                <button type="button" data-category="Electronics" class="cat-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+                    Electronics
+                </button>
+                <button type="button" data-category="Fashion" class="cat-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+                    Fashion
+                </button>
+                <button type="button" data-category="Groceries" class="cat-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+                    Groceries
+                </button>
+                <button type="button" data-category="Home" class="cat-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+                    Home
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+        <!-- Hero Banner -->
+        <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-800 text-white p-6 sm:p-10 shadow-lg shadow-emerald-900/10">
+            <div class="relative z-10 max-w-2xl space-y-3">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-semibold border border-white/20">
+                    <span class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+                    Trusted Local &amp; Online Marketplace
+                </span>
+                <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+                    Antoh Bright Market
+                </h1>
+                <p class="text-sm sm:text-base text-emerald-50/90 leading-relaxed">
+                    Quality electronics, everyday fashion, fresh groceries, and home essentials—curated directly by <strong>Antoh Bright</strong> at fair prices.
+                </p>
+                <div class="pt-2 flex flex-wrap items-center gap-3">
+                    <a href="#catalog" class="px-5 py-2.5 rounded-xl bg-white text-emerald-700 font-bold text-sm shadow-sm hover:bg-emerald-50 transition-colors active:scale-95">
+                        Shop Products
+                    </a>
+                    <button id="heroAddBtn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-800/60 hover:bg-emerald-800/80 border border-white/25 text-white font-semibold text-sm transition-colors active:scale-95">
+                        + Add New Product
+                    </button>
+                </div>
+            </div>
+            <!-- Decorative background circles -->
+            <div class="pointer-events-none absolute -right-12 -top-12 w-56 h-56 rounded-full bg-white/10 blur-2xl"></div>
+            <div class="pointer-events-none absolute right-10 -bottom-16 w-48 h-48 rounded-full bg-amber-400/20 blur-2xl"></div>
+        </section>
+
+        <!-- Product Catalog Header -->
+        <section id="catalog" class="space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 id="catalogTitle" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+                    Featured Products
+                </h2>
+                <span id="productCountText" class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
+                    0 items
+                </span>
+            </div>
+
+            <!-- Responsive Product Grid -->
+            <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+                <!-- Products rendered via JS -->
+            </div>
+
+            <!-- Empty Search State -->
+            <div id="emptyCatalog" class="hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-10 text-center space-y-2">
+                <p class="text-base font-bold text-slate-800 dark:text-slate-100">No products found</p>
+                <p class="text-sm text-slate-500 dark:text-slate-400">Try clearing your search or switching to a different category.</p>
+                <button id="resetFiltersBtn" type="button" class="mt-2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-500 transition-colors">
+                    Show All Products
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Branded Footer -->
+    <footer class="border-t border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900 mt-10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+            <div>
+                <p class="font-bold text-sm text-slate-900 dark:text-white">Antoh Bright Market</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Owned &amp; operated by Antoh Bright &bull; Demo marketplace powered by localStorage.</p>
+            </div>
+            <p class="text-xs text-slate-400 dark:text-slate-500">&copy; 2026 Antoh Bright. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Slide-Over Shopping Cart Drawer -->
+    <div id="cartOverlay" class="fixed inset-0 z-40 hidden">
+        <div id="cartBackdrop" class="drawer-backdrop fixed inset-0 bg-slate-950/50 backdrop-blur-xs opacity-0"></div>
+        <aside id="cartPanel" class="drawer-panel fixed top-0 right-0 h-full w-full max-w-md bg-white dark:bg-slate-900 shadow-2xl flex flex-col translate-x-full border-l border-slate-200 dark:border-slate-800">
+            <!-- Cart Header -->
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-lg text-slate-900 dark:text-white">Your Cart</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Antoh Bright Market</p>
+                </div>
+                <button id="closeCartBtn" type="button" aria-label="Close cart" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Cart Items -->
+            <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-5 space-y-3">
+                <!-- Dynamically filled -->
+            </div>
+
+            <!-- Cart Footer / Checkout -->
+            <div class="p-5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 space-y-4">
+                <div class="flex items-center justify-between text-sm">
+                    <span class="text-slate-600 dark:text-slate-400 font-medium">Subtotal</span>
+                    <span id="cartSubtotal" class="text-xl font-extrabold text-slate-900 dark:text-white">GH₵0.00</span>
+                </div>
+                <button id="checkoutBtn" type="button"
+                    class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-300 dark:disabled:bg-slate-700 disabled:cursor-not-allowed text-white font-bold text-sm shadow-sm shadow-emerald-600/25 transition-all active:scale-[0.98]">
+                    Complete Checkout
+                </button>
+                <p id="checkoutNote" class="text-[11px] text-center text-slate-400 dark:text-slate-500">
+                    Simulated checkout &mdash; no real payment is charged.
+                </p>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Add New Product Modal -->
+    <div id="addProductModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div id="modalBackdrop" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"></div>
+        <div class="relative w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-lg text-slate-900 dark:text-white">Add New Product</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Owner: Antoh Bright</p>
+                </div>
+                <button id="closeModalBtn" type="button" aria-label="Close modal" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="addProductForm" class="space-y-4">
+                <div>
+                    <label for="prodName" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Product Name</label>
+                    <input id="prodName" type="text" required maxlength="80" placeholder="e.g., Wireless Earbuds Pro"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="prodCategory" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Category</label>
+                        <select id="prodCategory" required
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="Electronics">Electronics</option>
+                            <option value="Fashion">Fashion</option>
+                            <option value="Groceries">Groceries</option>
+                            <option value="Home">Home</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="prodPrice" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Price (GH₵)</label>
+                        <input id="prodPrice" type="number" step="0.01" min="1" required placeholder="150.00"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="prodBadge" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Icon / Emoji (Optional)</label>
+                    <input id="prodBadge" type="text" maxlength="4" placeholder="📦"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <button type="submit"
+                    class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-sm transition-all active:scale-[0.98]">
+                    Publish Product
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirmation / Order Success Modal -->
+    <div id="successModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"></div>
+        <div class="relative w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 text-center space-y-4">
+            <div class="w-14 h-14 mx-auto rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                </svg>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">Order Confirmed!</h3>
+            <p id="orderSummaryText" class="text-sm text-slate-600 dark:text-slate-300">
+                Thank you for shopping at Antoh Bright Market!
+            </p>
+            <button id="closeSuccessBtn" type="button"
+                class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition-colors">
+                Continue Shopping
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 translate-y-20 opacity-0 pointer-events-none transition-all duration-300 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold shadow-lg whitespace-nowrap">
+        Added to cart
+    </div>
+
+    <script>
+        // Storage keys
+        const PRODUCTS_KEY = 'antoh_bright_market_products_v1';
+        const CART_KEY = 'antoh_bright_market_cart_v1';
+        const THEME_KEY = 'antoh_bright_market_theme_v1';
+        const CURRENCY_KEY = 'antoh_bright_market_currency_v1';
+
+        // Approximate demo exchange rate (GH₵ -> USD)
+        const GHS_TO_USD_RATE = 0.082;
+
+        // Starter catalog
+        const DEFAULT_PRODUCTS = [
+            { id: 'p1', name: 'Wireless Bluetooth Earbuds', category: 'Electronics', priceGHS: 240, rating: 4.8, emoji: '🎧', bg: 'from-indigo-500/15 to-blue-500/15' },
+            { id: 'p2', name: '20,000mAh Fast Power Bank', category: 'Electronics', priceGHS: 320, rating: 4.9, emoji: '🔋', bg: 'from-sky-500/15 to-cyan-500/15' },
+            { id: 'p3', name: 'Classic Ankara Print Shirt', category: 'Fashion', priceGHS: 185, rating: 4.7, emoji: '👕', bg: 'from-amber-500/15 to-orange-500/15' },
+            { id: 'p4', name: 'Everyday Leather Sneakers', category: 'Fashion', priceGHS: 410, rating: 4.6, emoji: '👟', bg: 'from-rose-500/15 to-pink-500/15' },
+            { id: 'p5', name: 'Perfumed Jasmine Rice (5kg)', category: 'Groceries', priceGHS: 145, rating: 4.9, emoji: '🌾', bg: 'from-emerald-500/15 to-teal-500/15' },
+            { id: 'p6', name: 'Pure Natural Honey (750ml)', category: 'Groceries', priceGHS: 95, rating: 4.8, emoji: '🍯', bg: 'from-yellow-500/15 to-amber-500/15' },
+            { id: 'p7', name: 'Stainless Steel Electric Kettle', category: 'Home', priceGHS: 210, rating: 4.7, emoji: '🫖', bg: 'from-slate-500/15 to-zinc-500/15' },
+            { id: 'p8', name: 'Rechargeable LED Table Lamp', category: 'Home', priceGHS: 130, rating: 4.5, emoji: '💡', bg: 'from-violet-500/15 to-purple-500/15' }
+        ];
+
+        const CATEGORY_BG = {
+            Electronics: 'from-indigo-500/15 to-blue-500/15',
+            Fashion: 'from-amber-500/15 to-rose-500/15',
+            Groceries: 'from-emerald-500/15 to-teal-500/15',
+            Home: 'from-violet-500/15 to-slate-500/15'
+        };
+
+        // App State
+        let products = [];
+        let cart = [];
+        let activeCategory = 'All';
+        let searchQuery = '';
+        let currency = 'GHS'; // 'GHS' or 'USD'
+
+        // DOM Elements
+        const htmlEl = document.documentElement;
+        const productGrid = document.getElementById('productGrid');
+        const emptyCatalog = document.getElementById('emptyCatalog');
+        const productCountText = document.getElementById('productCountText');
+        const catalogTitle = document.getElementById('catalogTitle');
+        const searchInput = document.getElementById('searchInput');
+        const catBtns = document.querySelectorAll('.cat-btn');
+        const currencyToggle = document.getElementById('currencyToggle');
+        const themeToggle = document.getElementById('themeToggle');
+        const cartCountBadge = document.getElementById('cartCountBadge');
+        const cartOverlay = document.getElementById('cartOverlay');
+        const cartBackdrop = document.getElementById('cartBackdrop');
+        const cartPanel = document.getElementById('cartPanel');
+        const cartItemsContainer = document.getElementById('cartItemsContainer');
+        const cartSubtotal = document.getElementById('cartSubtotal');
+        const checkoutBtn = document.getElementById('checkoutBtn');
+        const addProductModal = document.getElementById('addProductModal');
+        const addProductForm = document.getElementById('addProductForm');
+        const successModal = document.getElementById('successModal');
+        const orderSummaryText = document.getElementById('orderSummaryText');
+        const toastEl = document.getElementById('toast');
+
+        let toastTimer = null;
+
+        /** Formats a GH₵ price into the active currency string. */
+        function formatPrice(amountGHS) {
+            if (currency === 'USD') {
+                return `$${(amountGHS * GHS_TO_USD_RATE).toFixed(2)}`;
+            }
+            return `GH₵${Number(amountGHS).toFixed(2)}`;
+        }
+
+        /** Displays a short toast message. */
+        function showToast(msg) {
+            toastEl.textContent = msg;
+            toastEl.classList.remove('translate-y-20', 'opacity-0');
+            toastEl.classList.add('translate-y-0', 'opacity-100');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastEl.classList.remove('translate-y-0', 'opacity-100');
+                toastEl.classList.add('translate-y-20', 'opacity-0');
+            }, 1800);
+        }
+
+        /** Safe localStorage helpers */
+        function loadState() {
+            try {
+                const savedTheme = localStorage.getItem(THEME_KEY);
+                if (savedTheme === 'light') {
+                    htmlEl.classList.remove('dark');
+                } else {
+                    htmlEl.classList.add('dark');
+                }
+                const savedCurrency = localStorage.getItem(CURRENCY_KEY);
+                if (savedCurrency === 'USD' || savedCurrency === 'GHS') {
+                    currency = savedCurrency;
+                }
+                const savedProducts = JSON.parse(localStorage.getItem(PRODUCTS_KEY));
+                products = Array.isArray(savedProducts) && savedProducts.length > 0 ? savedProducts : [...DEFAULT_PRODUCTS];
+                const savedCart = JSON.parse(localStorage.getItem(CART_KEY));
+                cart = Array.isArray(savedCart) ? savedCart : [];
+            } catch (err) {
+                console.warn('localStorage load fallback:', err);
+                products = [...DEFAULT_PRODUCTS];
+                cart = [];
+            }
+            currencyToggle.textContent = currency === 'GHS' ? 'GH₵' : 'USD $';
+        }
+
+        function saveProducts() {
+            try { localStorage.setItem(PRODUCTS_KEY, JSON.stringify(products)); } catch (e) {}
+        }
+
+        function saveCart() {
+            try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {}
+        }
+
+        /** Renders the filtered product grid. */
+        function renderProducts() {
+            const q = searchQuery.trim().toLowerCase();
+            const filtered = products.filter(p => {
+                const matchesCat = activeCategory === 'All' || p.category === activeCategory;
+                const matchesSearch = !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+                return matchesCat && matchesSearch;
+            });
+
+            catalogTitle.textContent = activeCategory === 'All' ? 'Featured Products' : activeCategory;
+            productCountText.textContent = `${filtered.length} ${filtered.length === 1 ? 'item' : 'items'}`;
+            productGrid.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyCatalog.classList.remove('hidden');
+                return;
+            }
+            emptyCatalog.classList.add('hidden');
+
+            filtered.forEach(prod => {
+                const card = document.createElement('article');
+                card.className = 'group flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-md transition-all';
+
+                const bgClass = prod.bg || CATEGORY_BG[prod.category] || 'from-slate-500/15 to-slate-400/15';
+                card.innerHTML = `
+                    <div class="relative h-36 bg-gradient-to-br ${bgClass} flex items-center justify-center">
+                        <span class="text-5xl group-hover:scale-110 transition-transform duration-300 select-none">${prod.emoji || '📦'}</span>
+                        <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-white/85 dark:bg-slate-900/85 text-[11px] font-semibold text-slate-700 dark:text-slate-200 backdrop-blur-xs">
+                            ${prod.category}
+                        </span>
+                    </div>
+                    <div class="p-4 flex-1 flex flex-col gap-2">
+                        <h3 class="font-bold text-sm sm:text-base text-slate-900 dark:text-white leading-snug line-clamp-2">${prod.name}</h3>
+                        <div class="flex items-center gap-1 text-xs text-amber-500 font-semibold">
+                            <span>★</span>
+                            <span class="text-slate-600 dark:text-slate-300">${Number(prod.rating || 4.8).toFixed(1)}</span>
+                        </div>
+                        <div class="mt-auto pt-2 flex items-center justify-between gap-2">
+                            <span class="text-base sm:text-lg font-extrabold text-emerald-600 dark:text-emerald-400">${formatPrice(prod.priceGHS)}</span>
+                            <button type="button" data-add-id="${prod.id}"
+                                class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-bold transition-all shadow-sm">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                `;
+                productGrid.appendChild(card);
+            });
+
+            // Bind Add to Cart buttons
+            productGrid.querySelectorAll('[data-add-id]').forEach(btn => {
+                btn.addEventListener('click', () => addToCart(btn.dataset.addId));
+            });
+        }
+
+        /** Adds a product to the cart or increments its quantity. */
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            const existing = cart.find(item => item.id === productId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ id: product.id, qty: 1 });
+            }
+            saveCart();
+            renderCart();
+            showToast(`Added "${product.name}"`);
+        }
+
+        /** Changes quantity or removes an item from cart. */
+        function updateCartQty(productId, delta) {
+            cart = cart.map(item => {
+                if (item.id === productId) {
+                    return { ...item, qty: item.qty + delta };
+                }
+                return item;
+            }).filter(item => item.qty > 0);
+            saveCart();
+            renderCart();
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            saveCart();
+            renderCart();
+        }
+
+        /** Renders the slide-over cart drawer and updates badge + subtotal. */
+        function renderCart() {
+            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+            cartCountBadge.textContent = totalItems;
+
+            cartItemsContainer.innerHTML = '';
+            let subtotalGHS = 0;
+
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12 space-y-2">
+                        <span class="text-4xl">🛒</span>
+                        <p class="font-bold text-slate-700 dark:text-slate-200">Your cart is empty</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Browse Antoh Bright Market and add items to get started.</p>
+                    </div>
+                `;
+                cartSubtotal.textContent = formatPrice(0);
+                checkoutBtn.disabled = true;
+                return;
+            }
+
+            checkoutBtn.disabled = false;
+
+            cart.forEach(item => {
+                const prod = products.find(p => p.id === item.id);
+                if (!prod) return;
+                const lineTotal = prod.priceGHS * item.qty;
+                subtotalGHS += lineTotal;
+
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70';
+                row.innerHTML = `
+                    <div class="w-12 h-12 rounded-xl bg-white dark:bg-slate-900 flex items-center justify-center text-2xl shrink-0 border border-slate-200/60 dark:border-slate-700">
+                        ${prod.emoji || '📦'}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h4 class="font-semibold text-sm text-slate-900 dark:text-white truncate">${prod.name}</h4>
+                        <p class="text-xs font-bold text-emerald-600 dark:text-emerald-400">${formatPrice(lineTotal)}</p>
+                        <div class="mt-1.5 flex items-center gap-2">
+                            <button type="button" data-dec="${prod.id}" class="w-6 h-6 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-xs font-bold flex items-center justify-center active:scale-95">-</button>
+                            <span class="text-xs font-bold w-5 text-center">${item.qty}</span>
+                            <button type="button" data-inc="${prod.id}" class="w-6 h-6 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-xs font-bold flex items-center justify-center active:scale-95">+</button>
+                        </div>
+                    </div>
+                    <button type="button" data-rm="${prod.id}" aria-label="Remove item" class="p-1.5 text-slate-400 hover:text-rose-600 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                        </svg>
+                    </button>
+                `;
+                cartItemsContainer.appendChild(row);
+            });
+
+            cartSubtotal.textContent = formatPrice(subtotalGHS);
+
+            cartItemsContainer.querySelectorAll('[data-inc]').forEach(b => b.addEventListener('click', () => updateCartQty(b.dataset.inc, 1)));
+            cartItemsContainer.querySelectorAll('[data-dec]').forEach(b => b.addEventListener('click', () => updateCartQty(b.dataset.dec, -1)));
+            cartItemsContainer.querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => removeFromCart(b.dataset.rm)));
+        }
+
+        /** Drawer open/close helpers */
+        function openCart() {
+            cartOverlay.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                cartBackdrop.classList.remove('opacity-0');
+                cartPanel.classList.remove('translate-x-full');
+            });
+        }
+
+        function closeCart() {
+            cartBackdrop.classList.add('opacity-0');
+            cartPanel.classList.add('translate-x-full');
+            setTimeout(() => cartOverlay.classList.add('hidden'), 280);
+        }
+
+        /** Add Product Modal open/close */
+        function openAddModal() {
+            addProductModal.classList.remove('hidden');
+            addProductModal.classList.add('flex');
+        }
+
+        function closeAddModal() {
+            addProductModal.classList.add('hidden');
+            addProductModal.classList.remove('flex');
+        }
+
+        // Event Listeners
+        themeToggle.addEventListener('click', () => {
+            const isDark = htmlEl.classList.toggle('dark');
+            try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch (e) {}
+        });
+
+        currencyToggle.addEventListener('click', () => {
+            currency = currency === 'GHS' ? 'USD' : 'GHS';
+            currencyToggle.textContent = currency === 'GHS' ? 'GH₵' : 'USD $';
+            try { localStorage.setItem(CURRENCY_KEY, currency); } catch (e) {}
+            renderProducts();
+            renderCart();
+        });
+
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderProducts();
+        });
+
+        catBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeCategory = btn.dataset.category;
+                catBtns.forEach(b => {
+                    if (b.dataset.category === activeCategory) {
+                        b.className = 'cat-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-emerald-600 text-white shadow-sm';
+                    } else {
+                        b.className = 'cat-btn px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
+                    }
+                });
+                renderProducts();
+            });
+        });
+
+        document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+            searchQuery = '';
+            searchInput.value = '';
+            activeCategory = 'All';
+            catBtns[0].click();
+        });
+
+        document.getElementById('openCartBtn').addEventListener('click', openCart);
+        document.getElementById('closeCartBtn').addEventListener('click', closeCart);
+        cartBackdrop.addEventListener('click', closeCart);
+
+        document.getElementById('openAddProductBtn').addEventListener('click', openAddModal);
+        document.getElementById('openAddProductBtnMobile').addEventListener('click', openAddModal);
+        document.getElementById('heroAddBtn').addEventListener('click', openAddModal);
+        document.getElementById('closeModalBtn').addEventListener('click', closeAddModal);
+        document.getElementById('modalBackdrop').addEventListener('click', closeAddModal);
+
+        addProductForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('prodName').value.trim();
+            const category = document.getElementById('prodCategory').value;
+            const priceGHS = parseFloat(document.getElementById('prodPrice').value);
+            const emoji = document.getElementById('prodBadge').value.trim() || '📦';
+            if (!name || isNaN(priceGHS) || priceGHS <= 0) return;
+
+            const newProduct = {
+                id: 'p_' + Date.now().toString(36),
+                name,
+                category,
+                priceGHS,
+                rating: 5.0,
+                emoji,
+                bg: CATEGORY_BG[category]
+            };
+
+            products.unshift(newProduct);
+            saveProducts();
+            renderProducts();
+            addProductForm.reset();
+            closeAddModal();
+            showToast(`Listed "${name}"!`);
+        });
+
+        checkoutBtn.addEventListener('click', () => {
+            if (cart.length === 0) return;
+            const count = cart.reduce((s, i) => s + i.qty, 0);
+            const totalText = cartSubtotal.textContent;
+            orderSummaryText.textContent = `Your order of ${count} ${count === 1 ? 'item' : 'items'} (${totalText}) at Antoh Bright Market has been placed.`;
+            cart = [];
+            saveCart();
+            renderCart();
+            closeCart();
+            successModal.classList.remove('hidden');
+            successModal.classList.add('flex');
+        });
+
+        document.getElementById('closeSuccessBtn').addEventListener('click', () => {
+            successModal.classList.add('hidden');
+            successModal.classList.remove('flex');
+        });
+
+        // Boot app
+        loadState();
+        renderProducts();
+        renderCart();
+    </script>
+</body>
+</html>
+```
